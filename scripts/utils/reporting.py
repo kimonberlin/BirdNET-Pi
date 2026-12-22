@@ -20,8 +20,13 @@ log = logging.getLogger(__name__)
 
 
 def extract(in_file, out_file, start, stop):
-    result = subprocess.run(['sox', '-V1', f'{in_file}', f'{out_file}', 'trim', f'={start}', f'={stop}'],
-                            check=True, capture_output=True)
+    # result = subprocess.run(['sox', '-V1', f'{in_file}', f'{out_file}', 'trim', f'={start}', f'={stop}'],
+    #                        check=True, capture_output=True)
+    result = subprocess.run(
+        ['sox', '-V1', f'{in_file}', f'{out_file}', 'trim', f'={start}', f'={stop}',
+         'highpass', '250', 'highpass', '250', 'gain', '-n', '-1'],
+        check=True, capture_output=True
+    )
     ret = result.stdout.decode('utf-8')
     err = result.stderr.decode('utf-8')
     if err:
@@ -79,8 +84,9 @@ def extract_detection(file: ParseFileName, detection: Detection):
     new_dir = os.path.join(conf['EXTRACTED'], 'By_Date', f'{detection.date}', f'{detection.common_name_safe}')
     new_file = os.path.join(new_dir, new_file_name)
     if os.path.isfile(new_file):
-        log.warning('Extraction exists. Moving on: %s', new_file)
+        log.warning('Extraction exists, moving on: %s', new_file)
     else:
+        log.info('Extracting %s from %s', new_file, file.file_name)
         os.makedirs(new_dir, exist_ok=True)
         extract_safe(file.file_name, new_file, detection.start, detection.stop)
         spectrogram(new_file, detection.common_name, new_file.replace(os.path.expanduser('~/'), ''), conf['RAW_SPECTROGRAM'])

@@ -45,7 +45,7 @@ def splitSignal(sig, rate, overlap, seconds=3.0, minlen=1.5):
 
 
 def readAudioData(path, overlap, sample_rate, chunk_duration):
-    log.info('READING AUDIO DATA...')
+    log.info('Reading audio data from %s...', os.path.basename(path))
 
     # Open file with librosa (uses ffmpeg or libav)
     sig, rate = librosa.load(path, sr=sample_rate, mono=True, res_type='kaiser_fast')
@@ -53,7 +53,7 @@ def readAudioData(path, overlap, sample_rate, chunk_duration):
     # Split audio into chunks
     chunks = splitSignal(sig, rate, overlap, seconds=chunk_duration)
 
-    log.info('READING DONE! READ %d CHUNKS.', len(chunks))
+    log.info('Split audio data into %d chunks', len(chunks))
 
     return chunks
 
@@ -63,7 +63,7 @@ def analyzeAudioData(chunks, overlap, lat, lon, week):
     model = load_global_model()
 
     start = time.time()
-    log.info('ANALYZING AUDIO...')
+    log.info('Analyzing %d audio chunks...', len(chunks))
 
     model.set_meta_data(lat, lon, week)
     predicted_species_list = model.get_species_list()
@@ -83,7 +83,7 @@ def analyzeAudioData(chunks, overlap, lat, lon, week):
 
         pred_start = pred_end - overlap
 
-    log.info('DONE! Time %.2f SECONDS', time.time() - start)
+    log.info('Analysis done in %.2f s', time.time() - start)
     return labeled, predicted_species_list
 
 
@@ -159,7 +159,7 @@ def run_analysis(file):
     confident_detections = []
     for time_slot, entries in raw_detections.items():
         sci_name, confidence = entries[0]
-        log.info('%s-(%s_%s, %s)', time_slot, sci_name, names.get(sci_name, sci_name), confidence)
+        log.info('%s-(%s_%s, %.3f)', time_slot, sci_name, names.get(sci_name, sci_name), confidence)
         for sci_name, confidence in entries:
             if confidence >= conf.getfloat('CONFIDENCE'):
                 com_name = names.get(sci_name, sci_name)

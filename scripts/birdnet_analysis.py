@@ -110,9 +110,11 @@ def handle_reporting_queue(queue):
         file, detections = msg
         try:
             update_json_file(file, detections)
+            if not detections:
+                log.info('No confident detections in %s', os.path.basename(file.file_name))
             for detection in detections:
                 detection.file_name_extr = extract_detection(file, detection)
-                log.info('%s;%s', summary(file, detection), os.path.basename(detection.file_name_extr))
+                log.info('Detected: %s;%s', summary(file, detection), os.path.basename(detection.file_name_extr))
                 write_to_file(file, detection)
                 write_to_db(file, detection)
             apprise(file, detections)
